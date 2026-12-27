@@ -639,8 +639,8 @@ const loadMen=()=>Promise.all([...new Set(game?PL.map(chOf):seats.map((s,i)=>s.t
 // skin and cloth: scanned colour and relief, soft light bleeding through skin, sky sheen; the lead hand wears a white glove
 function manMat(m,kind,gu){const hd=kind==='head',o=kind==='opacity',mt=new THREE.MeshStandardMaterial({map:o?m.t.op:hd?m.t.th:m.t.tb,normalMap:o?null:hd?m.t.hn:m.t.bn,roughness:o?.6:hd?.56:.82,metalness:0,side:o?THREE.DoubleSide:THREE.FrontSide,alphaTest:o?.42:0});
   if(!o)mt.normalScale.set(1,-1);
-  return dress(mt,`{float hb=clamp(vHs*uGl,0.,1.);float gv=smoothstep(.7,.8,hb);vec3 a0=diffuseColor.rgb;
-    float sk=${hd?'smoothstep(.05,.20,a0.r)':o?'0.':'smoothstep(.02,.10,a0.r-a0.b)*smoothstep(.10,.30,a0.r)*smoothstep(.62,.40,(a0.r-a0.b)/max(a0.r,.01)-.12)'};${hd?'':'if(abs(vHs)>.4)sk=1.;'}${o?'normal=normalize((viewMatrix*vec4(normalize(vNw+vec3(0.,.45,0.)),0.)).xyz);':''}
+  return dress(mt,`{float hb=clamp(vHs*uGl,0.,1.);float gv=smoothstep(.7,.8,hb);vec3 a0=diffuseColor.rgb;{vec3 ev=normalize(vViewPosition);float nv=dot(normal,ev);if(nv<.12)normal=normalize(normal+ev*(.12-nv)*1.2);}
+    float sk=${hd?'smoothstep(.05,.20,a0.r)'+(m===men.g5?'*smoothstep(.54,.66,(a0.r-a0.b)/max(a0.r,.01))':''):o?'0.':'smoothstep(.02,.10,a0.r-a0.b)*smoothstep(.10,.30,a0.r)*smoothstep(.62,.40,(a0.r-a0.b)/max(a0.r,.01)-.12)'};${hd?'':'if(abs(vHs)>.4)sk=1.;'}${o?'normal=normalize((viewMatrix*vec4(normalize(vNw+vec3(0.,.45,0.)),0.)).xyz);':''}
     vec3 gc=vec3(.80,.80,.78)*(.84+.32*texture2D(uN,vMu*9.).b);diffuseColor.rgb=mix(a0,gc,gv);sk*=1.-gv;uSk=sk;uSp=texture2D(uSm,vMu).${hd?'g':'r'}*(1.-gv);
     roughnessFactor=mix(roughnessFactor,clamp(${hd?'.62':'.86'}-uSp*.55,${hd?'mix(.72,.32,sk)':'.3'},1.),1.);}`,{uN:U.n,uSm:{value:m.t.sp},uGl:gu},'varying float vHs;varying vec2 vMu;uniform sampler2D uSm;uniform float uGl;uniform vec3 uSunC,uSdir;float uSk,uSp;','','attribute float hs;varying float vHs;varying vec2 vMu;','vHs=hs;vMu=uv;',
     `{vec3 Nn=normalize((vec4(normal,0.)*viewMatrix).xyz),Vv=normalize(cameraPosition-vW);float nl=dot(Nn,uSdir);float wr=smoothstep(-.35,.25,nl)-smoothstep(.0,.6,nl);gl_FragColor.rgb+=diffuseColor.rgb*uSunC*.3183*max(wr,0.)*uSk*vec3(.34,.10,.055)*chS;
@@ -660,7 +660,7 @@ function solveMan(M,P){const m=M.m,J=m.J;put(M,'Pelvis',P.hip,P.hq);const sl=t=>
   const p1=fk(m,'Pelvis','Spine',P.hip,P.hq),p2=fk(m,'Spine','Spine1',p1,q1),p3=fk(m,'Spine1','Spine2',p2,q2);put(M,'Spine',p1,q1);put(M,'Spine1',p2,q2);put(M,'Spine2',p3,q3);
   const nq=P.cq.clone().slerp(P.dq,.45),np=fk(m,'Spine2','Neck',p3,q3),hp=fk(m,'Neck','Head',np,nq);put(M,'Neck',np,nq);put(M,'Head',hp,P.dq);M.headP=hp;
   // blink now and then, eyes on the ball
-  const bt=(U.t.value*.31+M.seed*.37)%1,bl=bt<.035?Math.sin(bt/.035*Math.PI):0;for(const s of'LR'){const e=s+'Eye',l=s+'EyeBlinkTop';put(M,e,fk(m,'Head',e,hp,P.dq),P.eq?P.dq.clone().multiply(P.eq):P.dq);const lp=fk(m,'Head',l,hp,P.dq);lp.addScaledVector(_v.set(0,-1,0).applyQuaternion(P.dq),.0105*bl+(P.lid||0)*.004);put(M,l,lp,P.dq);}
+  const bt=(U.t.value*.31+M.seed*.37)%1,bl=bt<.035?Math.sin(bt/.035*Math.PI):0;for(const s of'LR'){const e=s+'Eye',l=s+'EyeBlinkTop';put(M,e,fk(m,'Head',e,hp,P.dq),P.eq?P.dq.clone().multiply(P.eq):P.dq);const lp=fk(m,'Head',l,hp,P.dq);lp.addScaledVector(_v.set(0,-1,0).applyQuaternion(P.dq),.0105*bl+(P.lid||0)*.004+(m===men.g5?.0020:0));put(M,l,lp,P.dq);}
   if(M.cap){M.cap.position.copy(M.cap.userData.off).applyQuaternion(P.dq).add(hp);M.cap.quaternion.copy(P.dq);}
   for(const i of[0,1]){const S=i?'R':'L',s=i?1:-1,F=P.feet[i],H=P.hands[i];
     // leg
