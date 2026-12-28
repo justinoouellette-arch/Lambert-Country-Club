@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lambert Country Club</title>
-<meta name="claude:search" content="A full-size 3D golf game for VR headsets, computers and phones. Play 18 scenic holes across coast, pine forest, canyon, autumn lakes, alpine and volcanic island regions with a 14-club bag. One to four players take turns or race, online, on one device or against computer rivals, in stroke play, skins or Stableford.">
+<meta name="claude:search" content="A full-size 3D golf game for VR headsets, computers and phones. Play two 18-hole courses, the scenic Classic and the much harder Black, across coast, pine forest, canyon, autumn lakes, alpine and volcanic island regions with a 14-club bag. One to four players take turns or race, online, on one device or against computer rivals, in stroke play, skins or Stableford.">
 <link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--green:#0c4a35;--deep:#07301f;--paper:#fffdf6;--ink:#10261d;--flag:#e23c28;--sun:#ffd34d;--line:#d8ddcf}
@@ -47,7 +47,7 @@ details{font-size:15px;margin-top:12px}summary{cursor:pointer;font-weight:700;mi
 </style>
 <main id="menu">
   <h1>Lambert Country Club</h1>
-  <p class="sub">Eighteen full-size holes, six wild landscapes, one bag of fourteen clubs.</p>
+  <p class="sub">Two full-size 18-hole courses, seven wild landscapes, one bag of fourteen clubs.</p>
   <section class="card">
     <div class="tabs" role="tablist"><button id="tabHere" class="on" role="tab">Play here</button><button id="tabNet" role="tab">Play online</button></div>
     <div id="here"><div class="seats" id="seats"></div></div>
@@ -60,12 +60,13 @@ details{font-size:15px;margin-top:12px}summary{cursor:pointer;font-weight:700;mi
       <p class="note" id="netNote" role="status"></p>
     </div>
     <div id="opts"><div class="row">
+      <label>Course<select id="oCrs"><option value="0">Classic</option><option value="1">Black (hard)</option></select></label>
       <label>Round<select id="oLen"><option value="18">All 18 holes</option><option value="f9">Front 9</option><option value="b9">Back 9</option><option value="6">6-hole tour, one per region</option><option value="3">Quick 3</option></select></label>
       <label>Scoring<select id="oFmt"><option value="stroke">Stroke play</option><option value="skins">Skins</option><option value="stab">Stableford points</option></select></label>
       <label>Order of play<select id="oMode"><option value="turns">Take turns</option><option value="rush">Everyone at once</option></select></label>
       <label>Aim help<select id="oAssist"><option value="1">Casual</option><option value="0">Pro</option></select></label>
       <label>Hit the ball with<select data-sim="sim"><option value="0">Clicks, touch or VR</option><option value="1">Launch monitor</option></select></label>
-    </div><div class="simBox" hidden><div class="row"><label>Distance<select data-sim="boost"><option value="1">Real</option><option value="1.1">10% faster ball</option><option value="1.2">20% faster ball</option></select></label><label>Putting<select data-sim="simPutt"><option value="auto">Game putts for me</option><option value="meter">I putt with three clicks</option></select></label><label>Rough and sand<select data-sim="simLie"><option value="1">Cost distance</option><option value="0">No effect</option></select></label><label>Projector<button type="button" class="sm fsB">Full screen</button></label></div><p class="note simNote" style="margin:-4px 0 12px"></p></div></div>
+    </div><p class="note" id="crsN" style="margin:-4px 0 12px"></p><div class="simBox" hidden><div class="row"><label>Distance<select data-sim="boost"><option value="1">Real</option><option value="1.1">10% faster ball</option><option value="1.2">20% faster ball</option></select></label><label>Putting<select data-sim="simPutt"><option value="auto">Game putts for me</option><option value="meter">I putt with three clicks</option></select></label><label>Rough and sand<select data-sim="simLie"><option value="1">Cost distance</option><option value="0">No effect</option></select></label><label>Projector<button type="button" class="sm fsB">Full screen</button></label></div><p class="note simNote" style="margin:-4px 0 12px"></p></div></div>
     <div class="acts"><button class="go" id="startBtn">Tee off</button><button class="go alt" id="vrBtn">Enter VR</button><button class="go alt" id="resumeBtn" hidden>Resume round</button></div>
     <p class="note" id="vrNote"></p>
     <claude-header style="--claude-color:#0c4a35;display:block;margin-top:10px"></claude-header>
@@ -155,6 +156,7 @@ const dirA=a=>V(Math.sin(a),0,-Math.cos(a)),angTo=(ax,az,bx,bz)=>Math.atan2(bx-a
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 
 /* ================= course data: x is right of the tee line, d is distance from the tee, metres ================= */
+const COURSES=['Classic Course','Black Course'],NO=n=>n%18+1,crsOf=n=>n>17?1:0;
 const HOLES=[
 {n:'First Light',th:'coast',par:4,p:[[0,0],[-8,120],[8,235],[34,345]],e:[11,8,7,8],w:36,R:14,b:[[.63,-22,6],[.68,23,5],['g',60,5],['g',200,5]],coast:[-1,66],lm:[['boat',-190,220],['boat',-260,380],['house',62,-16]]},
 {n:'Lighthouse Reach',th:'coast',par:5,p:[[0,0],[4,150],[-26,310],[-12,480]],e:[12,9,8,9],w:33,R:14,b:[[.5,20,7],[.55,24,5],[.82,-18,5],['g',90,6],['g',-20,4]],coast:[-1,40],lm:[['light',-48,505],['boat',-230,260]]},
@@ -173,7 +175,26 @@ const HOLES=[
 {n:"Eagle's Perch",th:'alpine',par:3,p:[[0,0],[0,90],[4,178]],e:[58,30,10],w:24,R:14,b:[['g',-90,6],['g',90,6]],el:[[-10,118,46,24]],lm:[]},
 {n:'Lava Field',th:'lava',par:4,p:[[0,0],[8,130],[-14,260],[6,376]],e:[14,9,8,11],w:33,R:14,b:[[.62,18,6],['g',70,5]],cr:[[-150,96,150,122,8]],el:[[-52,300,24,46]],lm:[]},
 {n:'Lagoon Run',th:'tropic',par:5,p:[[0,0],[6,150],[46,310],[0,482]],e:[9,6,5,6],w:35,R:14,b:[[.38,22,7],[.66,24,6],['g',60,6]],el:[[-34,300,44,112]],lm:[['boat',-36,310],['hut',90,240]]},
-{n:'Grand Finale',th:'tropic',par:4,sunset:1,p:[[0,0],[-10,140],[-24,275],[14,402]],e:[16,9,7,9],w:36,R:16,b:[[.6,-22,7],[.66,16,6],['g',-60,6],['g',120,5]],coast:[1,58],lm:[['house',-34,440],['boat',190,300],['boat',150,470]]}];
+{n:'Grand Finale',th:'tropic',par:4,sunset:1,p:[[0,0],[-10,140],[-24,275],[14,402]],e:[16,9,7,9],w:36,R:16,b:[[.6,-22,7],[.66,16,6],['g',-60,6],['g',120,5]],coast:[1,58],lm:[['house',-34,440],['boat',190,300],['boat',150,470]]},
+// The Black Course, holes 19 to 36 in this list. coast: side, distance to the sea, and for a peninsula the distance on the other side. cl: how close the canyon walls stand
+{n:'Cold Open',th:'alpine',par:4,p:[[0,0],[8,140],[-12,280],[-4,404]],e:[24,12,10,15],w:25,R:12,b:[[.5,-17,6],[.56,16,6],[.62,-17,5],['g',150,5],['g',-110,5],['g',60,4]],lm:[['cabin',58,250]]},
+{n:'Razorback',th:'alpine',par:3,p:[[0,0],[0,100],[4,194]],e:[36,16,8],w:18,R:12,b:[['g',-95,6],['g',-160,5],['g',10,4]],el:[[36,172,22,46]],lm:[]},
+{n:'Switchback',th:'alpine',par:5,p:[[0,0],[-14,165],[42,315],[16,440],[-14,522]],e:[22,11,8,5,12],w:27,R:12,b:[[.4,24,7],[.46,-19,6],[.66,-20,6],['g',70,5],['g',-70,5]],cr:[[-160,432,160,446,8]],lm:[['cabin',-66,330]]},
+{n:'Slot Canyon',th:'canyon',par:4,cl:31,p:[[0,0],[4,120],[-20,260],[14,408]],e:[17,10,8,11],w:24,R:12,b:[[.55,-13,6],[.61,13,6],['g',70,5],['g',-70,5]],lm:[['balloon',-40,480]]},
+{n:'The Anvil',th:'canyon',par:4,p:[[0,0],[-42,120],[-44,205],[12,292]],e:[26,12,10,16],w:24,R:10,b:[[.45,26,11],[.62,26,12],[.72,-15,6],[.83,16,8],['g',-60,5],['g',165,5],['g',50,4]],lm:[['arch',-120,250],['balloon',90,340]]},
+{n:'Bone Dry',th:'canyon',par:3,cl:44,p:[[0,0],[2,100],[-6,204]],e:[24,9,14],w:20,R:12,b:[[.6,-10,12],[.68,9,12],[.8,-7,8],['g',95,6],['g',-100,5]],lm:[]},
+{n:'Long Shadow',th:'autumn',par:5,p:[[0,0],[18,170],[-18,350],[8,545]],e:[6,7,11,19],w:28,R:12,b:[[.4,-19,6],[.44,18,6],[.68,0,8],[.72,-19,6],['g',160,5],['g',-140,5],['g',-50,5]],lm:[['barn',-78,300]]},
+{n:'Twin Lakes',th:'autumn',par:4,p:[[0,0],[10,130],[-8,265],[8,402]],e:[15,6,5,6],w:27,R:12,b:[[.6,17,5],['g',-90,5],['g',-20,4]],el:[[-52,212,33,66],[48,372,30,62]],lm:[['boat',-52,215],['barn',86,150]]},
+{n:'The Cape',th:'autumn',par:4,p:[[0,0],[-34,130],[-14,250],[84,350]],e:[16,6,5,7],w:27,R:12,b:[[.56,-20,6],[.66,-21,6],['g',-60,5],['g',-10,4]],el:[[62,206,58,106]],lm:[['boat',66,190]]},
+{n:"Needle's Eye",th:'pine',par:4,p:[[0,0],[-4,120],[14,250],[-4,374]],e:[13,8,10,15],w:21,R:11,b:[[.6,-14,5],['g',-70,5],['g',70,5],['g',150,4]],lm:[['cabin',46,170]]},
+{n:'Double Cross',th:'pine',par:4,p:[[0,0],[8,130],[30,260],[-8,408]],e:[15,7,5,7],w:26,R:12,b:[[.52,-17,5],['g',80,5],['g',-80,5]],cr:[[-160,262,170,276,7],[-160,372,170,378,7]],lm:[]},
+{n:'Blackwater',th:'pine',par:3,p:[[0,0],[0,90],[-4,184]],e:[22,8,5],w:18,R:12,b:[['g',30,5],['g',-60,4]],pad:4,el:[[8,132,62,54]],lm:[['cabin',-62,40]]},
+{n:'Storm Point',th:'coast',par:5,p:[[0,0],[10,160],[-24,330],[-52,520]],e:[17,12,10,14],w:27,R:12,b:[[.42,18,6],[.48,19,6],[.7,17,6],[.86,16,5],['g',70,6],['g',160,5]],coast:[-1,25],lm:[['boat',-230,300],['stack',-90,190],['light',34,556]]},
+{n:'The Narrows',th:'coast',par:4,p:[[0,0],[-6,130],[10,260],[-2,392]],e:[18,8,7,11],w:27,R:12,b:[[.6,14,5],['g',180,5],['g',60,4]],coast:[-1,29,31],pad:6,lm:[['stack',-78,240],['stack',84,330],['boat',-170,150],['boat',190,260]]},
+{n:'Shark Tooth',th:'tropic',par:4,p:[[0,0],[30,125],[14,250],[-72,345]],e:[14,5,4,6],w:27,R:12,b:[[.58,19,6],[.68,18,6],['g',60,5],['g',150,5]],el:[[-58,205,54,96]],lm:[['hut',84,220],['boat',-60,190]]},
+{n:'Castaway',th:'tropic',par:3,p:[[0,0],[0,80],[2,166]],e:[17,6,4],w:16,R:13,b:[['g',165,4],['g',-30,4]],el:[[0,152,112,116]],pad:7,lm:[['boat',-58,110],['hut',76,-24]]},
+{n:'Cinder Row',th:'lava',par:4,p:[[0,0],[-6,130],[14,265],[0,405]],e:[24,5,5,9],w:26,R:12,b:[[.6,17,6],['g',90,5],['g',30,4]],cr:[[-160,112,160,130,9],[-20,190,-26,420,8]],lm:[]},
+{n:'Judgment',th:'lava',par:5,p:[[0,0],[12,160],[-32,310],[6,430],[34,520]],e:[28,10,5,4,9],w:28,R:12,b:[[.4,20,6],[.5,-20,6],[.7,18,6],['g',-60,5],['g',150,5]],pad:4,cr:[[-160,308,170,326,8]],el:[[40,474,84,26]],lm:[]}];
 
 /* regions. g = real-world surface colours: mown grass, rough, under trees, cliff, sand */
 const TH={
@@ -438,7 +459,7 @@ function mountains(h){const T=h.th,D=h.D,M=T.mt,ns=HQ?420:240,nr=HQ?54:30,P=[],I
 /* ================= put a hole on screen ================= */
 const texOf=(d,w,h)=>{const a=new Uint16Array(d.length);for(let i=0;i<d.length;i++)a[i]=THREE.DataUtils.toHalfFloat(d[i]);const t=new THREE.DataTexture(a,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t;};
 const movers=[];let flagG,pinTag;const lin=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b];};
-async function showHole(h){const D=h.D,T=h.th;await loadTheme(D);const A=await layers(D.th),skT=await tex('sky_'+(D.sunset?'sunset':D.th)+(HQ?'':'_s'),0),S=SKY[D.sunset?'sunset':D.th],{x0,x1,z0,z1}=h.b;H=h;
+async function showHole(h){const D=h.D,T=h.th;await loadTheme(D);const A=await layers(D.th),skT=await tex('sky_'+(D.sunset?'sunset':D.th)+(HQ?'':'_s'),0),S=SKY[D.sunset?'sunset':D.th],{x0,x1,z0,z1}=h.b;H=h;SF.green[2]=h.blk?.53:.62;
   PT.p.value=await tex('b_planks',1,1);PT.n.value=await tex('b_planks_n',0,1);PT.r.value=await tex('b_roof',1,1);
   holeG.traverse(o=>{if(o.isMesh&&o.geometry.userData.own)o.geometry.dispose();});holeG.clear();movers.length=0;flora=[];
   skT.wrapS=THREE.RepeatWrapping;U.aC.value=A.c;U.aN.value=A.n;U.sky.value=skT;U.skp.value.set(S.u,S.az*Math.PI/180,S.el,0);U.gt.value.forEach((v,i)=>{const t=lin(T.g[i]),m=A.m[i];v.set(t[0]/m[0],t[1]/m[1],t[2]/m[2]);if(i===3)U.gl3.set(...t);});
@@ -474,10 +495,10 @@ async function showHole(h){const D=h.D,T=h.th;await loadTheme(D);const A=await l
   flagG=new THREE.Group();flagG.position.copy(h.pin);{const st=new THREE.Mesh(at(G.cyl(.011,.011,2.5,10),0,1.1),new THREE.MeshStandardMaterial({color:0xf6f1dc,roughness:.35}));const fl=new THREE.Mesh(new THREE.PlaneGeometry(.78,.5,16,5).translate(.39,0,0),new THREE.MeshStandardMaterial({color:0xc92a1a,side:THREE.DoubleSide,roughness:.75}));fl.position.y=2.08;const p0=fl.geometry.attributes.position.array.slice();
    movers.push(t=>{const p=fl.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p0[i*3],y=p0[i*3+1];p.setZ(i,(Math.sin(x*7-t*7+y*1.5)*.085+Math.sin(x*15-t*11)*.018)*x*1.4);p.setY(i,y-x*x*.1);}p.needsUpdate=true;fl.geometry.computeVertexNormals();fl.rotation.y=Math.atan2(-U.wind.value.y,U.wind.value.x);});
    const cup=new THREE.Mesh(new THREE.CylinderGeometry(CUPR,CUPR,.24,32,1,true),new THREE.MeshLambertMaterial({color:0xdadad2,side:THREE.BackSide}));cup.position.y=-.125;const bt=new THREE.Mesh(new THREE.CircleGeometry(CUPR,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x0c120e}));bt.position.y=-.24;flagG.add(st,fl,cup,bt);flagG.userData={st,fl};holeG.add(flagG);}
-  for(const s of[-1,1]){const m=new THREE.Mesh(G.sph(.052,24,16),new THREE.MeshStandardMaterial({color:0xb52416,roughness:.3}));m.position.set(s*3.2,h.y(s*3.2,-1.2)+.038,-1.2);m.castShadow=true;holeG.add(m);}
+  for(const s of[-1,1]){const m=new THREE.Mesh(G.sph(.052,24,16),new THREE.MeshStandardMaterial({color:h.blk?0x14181a:0xb52416,roughness:.3}));m.position.set(s*3.2,h.y(s*3.2,-1.2)+.038,-1.2);m.castShadow=true;holeG.add(m);}
   const Sz=Math.max(h.len/2+75,(x1-x0)/2),c=sunL.shadow.camera;c.left=c.bottom=-Sz;c.right=c.top=Sz;c.near=10;c.far=1700;c.updateProjectionMatrix();sunL.target.position.set((x0+x1)/2,5,(z0+z1)/2);sunL.position.copy(sunL.target.position).addScaledVector(U.sdir.value,800);sunL.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;
   tuftC.set(1e9,0);grassLook();lastN.set(1e9,0,0);floraTick(0,1);
-  const nx=HOLES[h.n+1];if(nx)setTimeout(()=>loadTheme(nx).catch(()=>{}),4000);}
+  const nx=HOLES[h.n+1];if(nx&&NO(h.n)<18)setTimeout(()=>loadTheme(nx).catch(()=>{}),4000);}
 const rockK={},_v3=V();let EXPO=1;
 const smokeT=(()=>{let t;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),r=rngOf(4);for(let i=0;i<60;i++){const a=r()*TAU,q=Math.pow(r(),.7)*38,X=64+Math.cos(a)*q,Y=64+Math.sin(a)*q,R=10+r()*18,g=x.createRadialGradient(X,Y,0,X,Y,R),l=Math.round(150+r()*105);g.addColorStop(0,`rgba(${l},${l},${l},.2)`);g.addColorStop(1,`rgba(${l},${l},${l},0)`);x.fillStyle=g;x.fillRect(0,0,128,128);}t=new THREE.CanvasTexture(c);return t;};})();
 
@@ -535,7 +556,7 @@ const ADAPT={noAO:false,t:0,n:0,noRefl:false,cool:4};function adapt(dt){if(rende
 /* ================= hole builder ================= */
 let H=null;
 const CELL=2,SDC=1.25,CUPR=.054;
-function makeHole(n){const D=HOLES[n],S=1000+n*77,r=rngOf(S),h={n,D,rho:{alpine:.86,canyon:.91}[D.th]||1,th:{...TH[D.th],...(D.sunset?SUNSET:{})}};
+function makeHole(n){const D=HOLES[n],S=1000+n*77,r=rngOf(S),h={n,D,blk:crsOf(n),rho:{alpine:.86,canyon:.91}[D.th]||1,th:{...TH[D.th],...(D.sunset?SUNSET:{})}};
   const cv=new THREE.CatmullRomCurve3(D.p.map(([x,d])=>V(x,0,-d))),NP=44,L=cv.getSpacedPoints(NP);h.line=L;h.len=cv.getLength();
   h.tee=V(0,0,0);const gc=h.gc=L[NP].clone(),ang=angTo(L[NP-3].x,L[NP-3].z,gc.x,gc.z);
   const E=D.e,elev=t=>{const x=clamp(t,0,1)*(E.length-1),i=Math.min(Math.floor(x),E.length-2);return lerp(E[i],E[i+1],sm(0,1,x-i));};
@@ -546,18 +567,18 @@ function makeHole(n){const D=HOLES[n],S=1000+n*77,r=rngOf(S),h={n,D,rho:{alpine:
   const bunkSd=(x,z)=>{let m=99;for(const b of bk){const dx=x-b.x,dz=z-b.z,d=Math.hypot(dx,dz);if(d>b.r*2+30)continue;const a=Math.atan2(dz,dx);m=Math.min(m,d-b.r*(1+.2*Math.sin(a*3+b.p)+.12*Math.sin(a*2-b.p)));}return m;};
   const wat=(x,z,I)=>{let w=60;const nn=(vn(x*.045+S,z*.045)-.5);for(const[ex,ed,rx,rd]of D.el||[])w=Math.min(w,(Math.hypot((x-ex)/rx,(z+ed)/rd)-1)*Math.min(rx,rd)+nn*7);
     for(const[a,b,c,d,k]of D.cr||[]){const dx=c-a,dz=-(d-b),t=clamp(((x-a)*dx+(z+b)*dz)/(dx*dx+dz*dz),0,1);w=Math.min(w,Math.hypot(x-a-dx*t,z+b-dz*t+Math.sin(x*.05+S)*7)-k+nn*3);}
-    if(D.coast){const[s,o]=D.coast;w=Math.min(w,o+nn*22-I.d*(I.s===s?1:-1));}
+    if(D.coast){const[s,o]=D.coast;w=Math.min(w,o+nn*22-I.d*(I.s===s?1:-1));if(D.coast[2])w=Math.min(w,D.coast[2]-nn*22+I.d*(I.s===s?1:-1));}
     w=Math.max(w,D.R*1.2+(D.pad||5)-Math.hypot(x-gc.x,z-gc.z),15-Math.hypot(x,z+2));return w;};
-  const tilt=dirA(r()*TAU),tk=.014+r()*.012,gE=E[E.length-1],cany=D.th==='canyon',alp=D.th==='alpine';
+  const tilt=dirA(r()*TAU),tk=(.014+r()*.012)*(h.blk?1.35:1),gE=E[E.length-1],cany=D.th==='canyon',alp=D.th==='alpine';
   const greenH=(x,z)=>gE+(x-gc.x)*tilt.x*tk+(z-gc.z)*tilt.z*tk+(vn(x*.085+S,z*.085)-.5)*.46;
   h.height=(x,z)=>{const I=lineInfo(x,z),d=I.d,t=I.t;let y=elev(t);
     const beyond=Math.max(0,Math.hypot(x-gc.x,z-gc.z)-D.R-20)*(t>.98?1:0);
-    y+=(vn(x*.022+S,z*.022)-.5)*1.7*sm(0,14,d+greenSd(x,z)*.2)+fbm(x*.013+S,z*.013)*sm(14,75,d)*(alp?11:cany?5:6)+sm(24,120,d+beyond*.4)*(alp?15:D.th==='pine'?7:D.th==='autumn'?6:3)*(D.coast&&I.s===D.coast[0]?0:1);
+    y+=(vn(x*.022+S,z*.022)-.5)*1.7*sm(0,14,d+greenSd(x,z)*.2)+fbm(x*.013+S,z*.013)*sm(14,75,d)*(alp?11:cany?5:6)+sm(24,120,d+beyond*.4)*(alp?15:D.th==='pine'?7:D.th==='autumn'?6:3)*(D.coast&&(I.s===D.coast[0]||D.coast[2])?0:1);
     y+=Math.exp(-((d-D.w*.72)**2)/70)*(vn(x*.05,z*.05+S)*1.9);
-    if(cany){const c=d+fbm(x*.02,z*.02+S)*20;y+=sm(58,68,c)*17+sm(88,98,c)*16;}
+    if(cany){const c=d+fbm(x*.02,z*.02+S)*20;const cl=D.cl||58;y+=sm(cl,cl+10,c)*17+sm(cl+30,cl+40,c)*16;}
     const tx=Math.max(Math.abs(x)-5.5,Math.abs(z)-6.5);y=lerp(E[0]+.35,y,sm(0,9,tx));
     const gs=greenSd(x,z);y=lerp(greenH(x,z),y,sm(1.5,17,gs));
-    const bs=bunkSd(x,z);if(bs<1.5&&gs>.5)y-=sm(1.2,-2.6,bs)*1.05*sm(.5,2.5,gs);
+    const bs=bunkSd(x,z);if(bs<1.5&&gs>.5)y-=sm(1.2,-2.6,bs)*(h.blk?1.5:1.05)*sm(.5,2.5,gs);
     const w=wat(x,z,I);if(w<14){const bw=D.coast?6:11;y=w>0?lerp(.0,Math.max(y,.8),sm(-1.2,bw,w)):Math.max(-4,w*.45-.05);if(w>0&&gs<3)y=Math.max(y,lerp(.4,greenH(x,z),sm(0,4,w)));}
     return y;};
   let x0=1e9,x1=-1e9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);}
@@ -573,12 +594,15 @@ function makeHole(n){const D=HOLES[n],S=1000+n*77,r=rngOf(S),h={n,D,rho:{alpine:
   for(let j=0;j<sz;j++)for(let i=0;i<sx;i++){const x=x0+i*SDC,z=z0+j*SDC,k=(j*sx+i)*4,I=lineInfo(x,z),w=wat(x,z,I);
     let f=I.d-D.w*.5*(.86+.32*vn(I.t*9+S,1.5));f=Math.max(f,st-I.t*h.len,4.5-w);sf[k]=clamp(f,-30,60);sf[k+1]=clamp(greenSd(x,z),-30,60);sf[k+2]=clamp(Math.max(bunkSd(x,z),.8-sf[k+1]),-30,60);sf[k+3]=clamp(w,-30,60);}
   h.sd=(x,z,c)=>{const u=clamp((x-x0)/SDC,0,sx-1.001),v=clamp((z-z0)/SDC,0,sz-1.001),i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,k=(j*sx+i)*4+c,q=sx*4;return lerp(lerp(sf[k],sf[k+4],f),lerp(sf[k+q],sf[k+q+4],f),g);};
-  h.surf=(x,z)=>{if(x<x0+4||x>x1-4||z<z0+4||z>z1-4)return h.y(x,z)<.02?'water':'ob';if(h.y(x,z)<.02)return'water';const g=h.sd(x,z,1);if(g<0)return'green';if(h.sd(x,z,2)<0)return'bunker';if(g<1.4)return'fairway';if(Math.abs(x)<4.5&&Math.abs(z)<5.5)return'tee';const f=h.sd(x,z,0);return f<0?'fairway':f<13?'rough':'deep';};
+  h.surf=(x,z)=>{if(x<x0+4||x>x1-4||z<z0+4||z>z1-4)return h.y(x,z)<.02?'water':'ob';if(h.y(x,z)<.02)return'water';const g=h.sd(x,z,1);if(g<0)return'green';if(h.sd(x,z,2)<0)return'bunker';if(g<1.4)return'fairway';if(Math.abs(x)<4.5&&Math.abs(z)<5.5)return'tee';const f=h.sd(x,z,0);return f<0?'fairway':f<(h.blk?7:13)?'rough':'deep';};
   h.tee.y=h.y(0,0);
-  {let best=null;for(let k=0;k<40;k++){const a=r()*TAU,q=D.R*(.2+.42*r()),x=gc.x+Math.cos(a)*q,z=gc.z+Math.sin(a)*q;if(greenSd(x,z)>-3.4)continue;const s=h.nrm(x,z,V()).y;if(!best||s>best[2]+.00002)best=[x,z,s];if(k>8&&best)break;}h.pin=V(best[0],h.y(best[0],best[1]),best[1]);}
+  {let best=null;for(let k=0;k<40;k++){const a=r()*TAU,q=D.R*(.2+.42*r()),x=gc.x+Math.cos(a)*q,z=gc.z+Math.sin(a)*q;if(greenSd(x,z)>-3.4)continue;const s=h.nrm(x,z,V()).y;if(!best||s>best[2]+.00002)best=[x,z,s];if(k>8&&best)break;}
+    // Black Course: the hole is cut towards the nearest trouble, on ground flat enough to hold a ball
+    if(h.blk){let bs=1e9;for(let k=0;k<240;k++){const a=k*2.4,q=D.R*(.15+.6*k/240),x=gc.x+Math.cos(a)*q,z=gc.z+Math.sin(a)*q;if(greenSd(x,z)>-3.6)continue;let m=0;for(let i=0;i<8;i++){h.nrm(x+Math.cos(i*.785)*1.2,z+Math.sin(i*.785)*1.2,_n);m=Math.max(m,Math.hypot(_n.x,_n.z));}const v=Math.min(bunkSd(x,z),h.sd(x,z,3))+Math.max(0,m-.03)*400;if(v<bs){bs=v;best=[x,z];}}}
+    h.pin=V(best[0],h.y(best[0],best[1]),best[1]);}
   // trees
   h.trees=[];const kinds=h.th.tr;for(let z=z0+4;z<z1-3;z+=6.4)for(let x=x0+3;x<x1-3;x+=6.4){const px=x+r()*5,pz=z+r()*5,rr=r(),kr=r(),sc=.72+r()*.62,ry=r()*TAU,cr=r();
-    const I=lineInfo(px,pz);if(I.d<D.w*.5+8||h.sd(px,pz,1)<13||h.sd(px,pz,2)<3||h.sd(px,pz,3)<5||(Math.abs(px)<12&&pz>-12))continue;
+    const I=lineInfo(px,pz);if(I.d<D.w*.5+(h.blk?5:8)||h.sd(px,pz,1)<13||h.sd(px,pz,2)<3||h.sd(px,pz,3)<5||(Math.abs(px)<12&&pz>-12))continue;
     const cl=vn(px*.03+S,pz*.03);if(rr>h.th.den*(.35+cl*1.5))continue;if(h.nrm(px,pz,_n).y<.8)continue;
     let u=kr,kd=kinds[0][0];for(const[k,p]of kinds){if(u<p){kd=k;break;}u-=p;}if(kd==='rock'&&I.d<D.w*.5+11)continue;h.trees.push({x:px,z:pz,y:h.y(px,pz)-.15,k:kd,s:kd==='rock'?.35+cr*cr*2.2:kd==='bush'?sc*(.6+cr*.7):sc*.95+.08,ry,c:cr,d:I.d});}
   const cap={pine:900,alpine:640,autumn:520,tropic:460,lava:420}[D.th]||420;if(h.trees.length>cap)h.trees=h.trees.sort((a,b)=>a.d-b.d).slice(0,cap);
@@ -888,7 +912,7 @@ function greenRead(on){U.grid.value=on?H.pin.y:0;arrows.visible=on;if(!on)return
 /* ================= settings, state ================= */
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('maxigolf-'+k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem('maxigolf-'+k,JSON.stringify(v));}catch(e){}}};
-const cfg=Object.assign({name:'Player',hand:1,sw:16,assist:1,snd:1,tilt:0,len:'18',fmt:'stroke',mode:'turns'},store.get('cfg',{}));SND=+cfg.snd;const saveCfg=()=>store.set('cfg',cfg);
+const cfg=Object.assign({name:'Player',hand:1,sw:16,course:0,assist:1,snd:1,tilt:0,len:'18',fmt:'stroke',mode:'turns'},store.get('cfg',{}));SND=+cfg.snd;const saveCfg=()=>store.set('cfg',cfg);
 const rid=n=>Array.from({length:n},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
 let CID;try{CID=sessionStorage.getItem('mg-cid')||rid(8);sessionStorage.setItem('mg-cid',CID);}catch(e){CID=rid(8);}
 let game=null,PL=[],hi=0,phase='menu',cur=null,addrKey='',hold=0,boardT=0,holeT=0,aim=0,ci=0,lookUp=0;
@@ -910,16 +934,17 @@ function tally(){const A=alive(),out=A.map(p=>({p,tp:toPar(p),v:0,tot:p.sc.reduc
   else{out.sort((a,b)=>a.tp-b.tp);out.forEach(o=>o.lab=rel(o.tp));}return out;}
 
 /* ================= round flow ================= */
-function holesFor(k){const a=[...Array(18).keys()];return k==='f9'?a.slice(0,9):k==='b9'?a.slice(9):k==='6'?[0,5,8,10,14,17]:k==='3'?[1,10,17]:a;}
+function holesFor(k,c=+cfg.course?1:0){return roundOf(k,c).map(i=>i+c*18);}
+function roundOf(k,c){const a=[...Array(18).keys()];return k==='f9'?a.slice(0,9):k==='b9'?a.slice(9):k==='6'?[[0,5,8,10,14,17],[1,3,8,11,13,17]][c]:k==='3'?[[1,10,17],[1,13,17]][c]:a;}
 function beginRound(g,saved){game=g;clearActors();PL=g.order.slice(0,4).map((o,i)=>({id:o.id,name:o.name,col:i,ch:o.ch??i,bot:o.bot||0,owner:o.owner,mine:o.owner===CID,hi:0,sc:Array(g.holes.length).fill(null),ps:0,st:'ready',ball:V(),shot:null,seen:0,ld:0,cp:0,gone:false,pose:0,wait:0}));
   let h=0;if(saved){for(const s of saved.pl){const p=PL.find(q=>q.id===s.id);if(p&&p.mine){p.sc=s.sc;}}h=saved.hi;}
   $('menu').hidden=true;$('hud').hidden=false;$('card').hidden=true;$('bag').hidden=true;panelMode='play';audio();loadHole(h);}
 function saveRound(){if(!game)return;const d={game,hi,pl:PL.filter(p=>p.mine).map(p=>({id:p.id,sc:p.sc}))};if(Net.on){try{sessionStorage.setItem('mg-round',JSON.stringify(d));}catch(e){}}else store.set('round',d);}
 function clearActors(){for(const m of balls.values()){scene.remove(m,m.userData.s);}for(const m of trs.values())scene.remove(m);for(const m of mans.values())scene.remove(m.g,m.club);balls.clear();trs.clear();mans.clear();sims.clear();}
-function loadHole(i){hi=i;phase='load';cur=null;addrKey='';sims.clear();hold=0;$('card').hidden=true;hidePreview();const go=()=>{const n=game.holes[i];$('loadT').textContent='Hole '+(n+1)+': '+HOLES[n].n;$('load').style.opacity=1;
-    setTimeout(async()=>{const tok=game,h=makeHole(n);for(let k=0;;k++)try{await showHole(h);break;}catch(e){if(k>2){$('loadT').textContent='Could not load the scenery. Check your connection.';await new Promise(r=>setTimeout(r,4000));}}if(game!==tok||hi!==i)return;const r=rngOf(game.seed+n*13),w=r()*r()*7.5+(r()<.75?.8:0),a=r()*TAU;U.wind.value.set(Math.sin(a)*w,-Math.cos(a)*w);
+function loadHole(i){hi=i;phase='load';cur=null;addrKey='';sims.clear();hold=0;$('card').hidden=true;hidePreview();const go=()=>{const n=game.holes[i];$('loadT').textContent=COURSES[crsOf(n)]+', hole '+NO(n)+': '+HOLES[n].n;$('load').style.opacity=1;
+    setTimeout(async()=>{const tok=game,h=makeHole(n);for(let k=0;;k++)try{await showHole(h);break;}catch(e){if(k>2){$('loadT').textContent='Could not load the scenery. Check your connection.';await new Promise(r=>setTimeout(r,4000));}}if(game!==tok||hi!==i)return;const r=rngOf(game.seed+n*13);let w=r()*r()*7.5+(r()<.75?.8:0);const a=r()*TAU;if(crsOf(n))w=w*1.25+1.2;U.wind.value.set(Math.sin(a)*w,-Math.cos(a)*w);
       for(const p of PL)if(p.mine){p.hi=i;p.ps=0;p.st='ready';p.ball=H.tee.clone();p.ld=0;p.cp=0;p.wait=1+Math.random();}
-      for(const t of trs.values()){t.userData.pts=[];t.visible=false;}drawMap();ambience();saveRound();Net.push();phase='play';holeT=0;$('load').style.opacity=0;if(isVR())fadeA=1;banner(HOLES[n].n,'Hole '+(n+1)+', par '+H.D.par+', '+yd(H.len)+' yards',2.6);hud();},40);};
+      for(const t of trs.values()){t.userData.pts=[];t.visible=false;}drawMap();ambience();saveRound();Net.push();phase='play';holeT=0;$('load').style.opacity=0;if(isVR())fadeA=1;banner(HOLES[n].n,'Hole '+NO(n)+', par '+H.D.par+', '+yd(H.len)+' yards',2.6);hud();},40);};
   if(isVR())fadeDo(go);else go();}
 function turnOf(){const A=alive().filter(p=>vst(p)!=='in');if(!A.length)return null;
   if(game.mode==='rush')return A.find(p=>mineH(p))||A.find(p=>p===cur)||A[0];
@@ -1014,17 +1039,17 @@ function turnAim(a){if(!mineH(cur)||M.on)return;aim+=a;prevDirty=prevDirty||.05;
 /* ================= HUD and score card ================= */
 let banT=0;function banner(a,b='',t=1.6){const e=$('ban');e.textContent=a;const s=document.createElement('small');s.textContent=b;e.append(s);e.classList.add('on');banT=t;vrBan=[a,b,t];dirty=1;}
 const lieName={tee:'Tee',fairway:'Fairway',green:'Green',rough:'Rough',deep:'Deep rough',bunker:'Bunker',ob:'Out of bounds',water:'Hazard'};
-function hud(){dirty=1;if(!game||!H)return;const n=game.holes[hi];$('hNo').textContent=n+1;$('hTx').innerHTML='<b>'+esc(H.D.n)+'</b>Par '+par()+', '+yd(H.len)+' yd';
+function hud(){dirty=1;if(!game||!H)return;const n=game.holes[hi];$('hNo').textContent=NO(n);$('hTx').innerHTML='<b>'+esc(H.D.n)+'</b>Par '+par()+', '+yd(H.len)+' yd';
   const T=tally(),A=alive();$('who').innerHTML=A.map(p=>{const o=T.find(q=>q.p===p);return'<div class="'+(p===cur?'on':'')+'"><i style="background:'+PCOL[p.col]+'"></i><span>'+esc(p.name)+'</span><b>'+'<em>'+(vst(p)==='in'&&p.sc[hi]?p.sc[hi]:vps(p)||'')+'</em>'+(game.fmt==='stroke'?rel(o.tp):o.v)+'</b></div>';}).join('');
   const w=Math.hypot(U.wind.value.x,U.wind.value.y);$('wTx').textContent=Math.round(w*2.237)+' mph';
   const mine=mineH(cur)&&phase==='play';$('ctl').hidden=!cur||phase!=='play'&&phase!=='wait';for(const i of['meter'])$(i).hidden=!mine;document.querySelector('.bar').hidden=!mine||sims.has(cur.id);$('meter').hidden=!mine||sims.has(cur.id);
   if(cur&&H){const b=vball(cur),d=pinD(b),s=H.surf(b.x,b.z),dy=Math.round((H.pin.y-b.y)*(d<30?39.37:3.281));$('lie').textContent=mine?(d<30?Math.round(d*3.281)+' ft':yd(d)+' yd')+' to the pin, '+(Math.abs(dy)<1?'level':Math.abs(dy)+(d<30?' in ':' ft ')+(dy>0?'up':'down'))+'. '+lieName[s]:sims.has(cur.id)||vst(cur)==='air'?cur.name+' has hit':cur.name+' is up';
     const c=CLUBS[ci];$('clubB').innerHTML=c.n+'<small>'+(ci===PUT?'Up to '+Math.round(M.rng*3.281)+' ft':yd(reach(ci))+' yd')+'</small>';$('swing').textContent=['Swing','Power','Hit','Hit'][M.on];$('swing').disabled=sims.has(cur.id);}simHud();}
-function cardHTML(){const N=game.holes.length,T=tally(),row=(a,b)=>{let h='<table><tr><th>Hole</th>';for(let i=a;i<b;i++)h+='<th>'+(game.holes[i]+1)+'</th>';h+='<th>Tot</th></tr><tr><td>Par</td>';let s=0;for(let i=a;i<b;i++){h+='<td>'+HP(i)+'</td>';s+=HP(i);}h+='<td>'+s+'</td></tr>';
+function cardHTML(){const N=game.holes.length,T=tally(),row=(a,b)=>{let h='<table><tr><th>Hole</th>';for(let i=a;i<b;i++)h+='<th>'+NO(game.holes[i])+'</th>';h+='<th>Tot</th></tr><tr><td>Par</td>';let s=0;for(let i=a;i<b;i++){h+='<td>'+HP(i)+'</td>';s+=HP(i);}h+='<td>'+s+'</td></tr>';
     for(const{p}of T){h+='<tr><td>'+esc(p.name)+'</td>';let t=0;for(let i=a;i<b;i++){const v=p.sc[i];t+=v||0;h+='<td class="'+(v&&v<HP(i)?'u ':'')+(i===hi?'now':'')+'">'+(v||'')+'</td>';}h+='<td><b>'+(t||'')+'</b></td></tr>';}return h+'</table>';};
   return N>9?row(0,9)+row(9,N):row(0,N);}
 function awards(){const A=alive(),o=[];const l=A.filter(p=>p.ld&&p.hi===hi).sort((a,b)=>b.ld-a.ld)[0],c=A.filter(p=>p.cp&&p.hi===hi).sort((a,b)=>a.cp-b.cp)[0];if(l)o.push('Longest drive: '+l.name+', '+l.ld+' yards');if(c)o.push('Closest to the pin: '+c.name+', '+c.cp+' ft');if(game.fmt==='skins'){const k=tally().carry;if(k)o.push(k+(k===1?' skin carries':' skins carry')+' over');}return o.join('. ');}
-function showCard(){$('cT').textContent=phase==='final'?'Final scores':phase==='board'?'After hole '+(game.holes[hi]+1):'Scorecard';$('rank').innerHTML=tally().map(o=>'<li><i style="background:'+PCOL[o.p.col]+'"></i><span>'+esc(o.p.name)+'</span><span>'+o.lab+'</span></li>').join('');$('cTab').innerHTML=cardHTML();$('awards').textContent=awards();
+function showCard(){$('cT').textContent=phase==='final'?'Final scores':phase==='board'?'After hole '+NO(game.holes[hi]):'Scorecard';$('rank').innerHTML=tally().map(o=>'<li><i style="background:'+PCOL[o.p.col]+'"></i><span>'+esc(o.p.name)+'</span><span>'+o.lab+'</span></li>').join('');$('cTab').innerHTML=cardHTML();$('awards').textContent=awards();
   $('nextB').hidden=phase==='play'||phase==='wait';$('nextB').textContent=phase==='final'?'Back to the clubhouse':'Next hole';$('cardX').hidden=phase!=='play';$('card').hidden=false;}
 let mapT=null;function drawMap(){const c=$('map'),h=H,W=c.width=130,Hh=c.height=Math.round(130*(h.b.z1-h.b.z0)/(h.b.x1-h.b.x0)),x=c.getContext('2d'),im=x.createImageData(W,Hh),D=im.data,T=h.th,C=k=>new THREE.Color(k).convertLinearToSRGB?new THREE.Color(k).getStyle().match(/\d+/g).map(Number):[0,0,0],cc={water:C(T.lava?0xe0561a:0x2d5f72),green:C(0x9fc56a),bunker:C(0xe6d5ac),fairway:C(0x6f963f),rough:C(T.g[1]).map(v=>v*.9),deep:C(T.g[1]).map(v=>v*.72),tee:C(0x86ad50),ob:C(T.g[1]).map(v=>v*.5)};
   for(let j=0;j<Hh;j++)for(let i=0;i<W;i++){const s=cc[h.surf(lerp(h.b.x0,h.b.x1,(i+.5)/W),lerp(h.b.z0,h.b.z1,(j+.5)/Hh))],k=(j*W+i)*4;D[k]=s[0];D[k+1]=s[1];D[k+2]=s[2];D[k+3]=255;}mapT=document.createElement('canvas');mapT.width=W;mapT.height=Hh;mapT.getContext('2d').putImageData(im,0,0);const q=mapT.getContext('2d');q.fillStyle='#0004';for(const t of h.trees){q.beginPath();q.arc((t.x-h.b.x0)/(h.b.x1-h.b.x0)*W,(t.z-h.b.z0)/(h.b.z1-h.b.z0)*Hh,1.5,0,7);q.fill();}}
@@ -1156,7 +1181,7 @@ const Net={on:false,code:'',host:false,cl:new Map(),tx:null,last:'',lt:0,wait:nu
   stop(){if(this.quit)for(const f of this.quit)try{f();}catch(e){}this.quit=null;this.on=false;this.tx=null;this.host=false;this.cl.clear();}};
 let hudD=0;
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((a,b)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=a;s.onerror=b;document.head.append(s);});}
-function cleanGame(g){if(!Array.isArray(g.holes)||!Array.isArray(g.order)||!g.order.length)return null;const holes=g.holes.slice(0,18).map(n=>num(n,0,0,17)|0);if(!holes.length)return null;return{gid:String(g.gid).slice(0,12),seed:num(g.seed)|0,holes,fmt:['stroke','skins','stab'].includes(g.fmt)?g.fmt:'stroke',mode:g.mode==='rush'?'rush':'turns',order:g.order.slice(0,4).map((o,i)=>({ch:num(o.ch,i,0,5)|0,id:String(o.id).slice(0,20),name:String(o.name).slice(0,12),bot:num(o.bot,0,0,3)|0,owner:String(o.owner).slice(0,12)}))};}
+function cleanGame(g){if(!Array.isArray(g.holes)||!Array.isArray(g.order)||!g.order.length)return null;const holes=g.holes.slice(0,18).map(n=>num(n,0,0,HOLES.length-1)|0);if(!holes.length)return null;return{gid:String(g.gid).slice(0,12),seed:num(g.seed)|0,holes,fmt:['stroke','skins','stab'].includes(g.fmt)?g.fmt:'stroke',mode:g.mode==='rush'?'rush':'turns',order:g.order.slice(0,4).map((o,i)=>({ch:num(o.ch,i,0,5)|0,id:String(o.id).slice(0,20),name:String(o.name).slice(0,12),bot:num(o.bot,0,0,3)|0,owner:String(o.owner).slice(0,12)}))};}
 
 /* ================= menu ================= */
 const BOTS=['Tiger','Birdie Bot','Mulligan'];let tab='here',seats=store.get('seats',[{t:'p'},{t:'2'},{t:''},{t:''}]),lob=false;
@@ -1166,7 +1191,8 @@ function drawSeats(){$('seats').innerHTML=seats.map((s,i)=>'<div class="seat'+(s
   seats.forEach((s,i)=>{const n=$('sn'+i);if(n)n.oninput=()=>{if(i)s.n=n.value;else{cfg.name=n.value||'Player';saveCfg();$('myName').value=n.value;}store.set('seats',seats);};const c=$('sc'+i);if(c)c.onchange=()=>{s.c=+c.value;store.set('seats',seats);drawSeats();};$('st'+i).onchange=e=>{s.t=e.target.value;store.set('seats',seats);drawSeats();};});}
 function setTab(t){tab=t;$('here').hidden=t!=='here';$('net').hidden=t==='here';$('tabHere').className=t==='here'?'on':'';$('tabNet').className=t==='here'?'':'on';if(t==='here'&&lob){Net.stop();lob=false;$('netNote').textContent='';}lobby();}
 function lobby(){dirty=1;const host=Net.host,net=tab==='net';$('netPick').hidden=lob;$('lobby').hidden=!lob;$('opts').hidden=net&&!(lob&&host);$('startBtn').hidden=net&&!(lob&&host);$('fillL').hidden=!host;$('code').textContent=Net.code;const l=[cfg.name+' (you)',...[...Net.cl.values()].map(c=>c.n+(c.host?' (host)':''))];$('plist').innerHTML=l.map((n,i)=>'<li><i style="background:'+(PCOL[i]||'#999')+'"></i>'+esc(n)+(i>3?' (watching)':'')+'</li>').join('');}
-function refreshMenu(){drawSeats();lob=false;setTab(tab);$('netNote').textContent='';const r=store.get('round',null);$('resumeBtn').hidden=!(r&&r.game);if(r&&r.game)$('resumeBtn').textContent='Resume at hole '+(r.game.holes[r.hi]+1);$('myName').value=cfg.name;$('myCh').innerHTML='<option value="-1">Any</option>'+chOpts(netCh());$('oLen').value=cfg.len;$('oFmt').value=cfg.fmt;$('oMode').value=cfg.mode;$('oAssist').value=cfg.assist;$('pAssist').value=cfg.assist;$('pHand').value=cfg.hand;$('pSw').value=cfg.sw;$('pSnd').value=cfg.snd;}
+function refreshMenu(){drawSeats();lob=false;setTab(tab);$('netNote').textContent='';const r=store.get('round',null);$('resumeBtn').hidden=!(r&&r.game);if(r&&r.game)$('resumeBtn').textContent='Resume '+COURSES[crsOf(r.game.holes[r.hi])]+', hole '+NO(r.game.holes[r.hi]);$('myName').value=cfg.name;$('myCh').innerHTML='<option value="-1">Any</option>'+chOpts(netCh());$('oCrs').value=+cfg.course?1:0;crsNote();$('oLen').value=cfg.len;$('oFmt').value=cfg.fmt;$('oMode').value=cfg.mode;$('oAssist').value=cfg.assist;$('pAssist').value=cfg.assist;$('pHand').value=cfg.hand;$('pSw').value=cfg.sw;$('pSnd').value=cfg.snd;}
+const crsNote=()=>{const c=+cfg.course?1:0,l=HOLES.slice(c*18,c*18+18);$('crsN').textContent='Par '+l.reduce((a,h)=>a+h.par,0)+(c?'. The hard one: long and narrow, forced carries over water and lava, deep bunkers, fast greens, more wind.':'. Wide fairways and gentler greens.');};
 function startGame(){const order=[];if(tab==='net'){if(!Net.on||!Net.host)return;const nc=(c,n)=>c>=0?{ch:c,name:chName(c,n,'Player')}:{name:n};order.push({id:CID,owner:CID,...nc(netCh(),cfg.name)});for(const c of Net.cl.values())if(order.length<4)order.push({id:c.cid,owner:c.cid,...nc(c.ch,c.n)});for(let i=0;i<+$('fill').value&&order.length<4;i++)order.push({id:CID+'b'+i,name:BOTS[i],bot:2,owner:CID});}
   else seats.forEach((s,i)=>{if(s.t)order.push({id:CID+i,ch:seatCh(s,i),name:s.t==='p'?chName(seatCh(s,i),i?s.n:cfg.name,i?'Player '+(i+1):'Player'):chName(seatCh(s,i),'',BOTS[i-1]),bot:s.t==='p'?0:+s.t,owner:CID});});
   let mode=cfg.mode;if(order.filter(o=>o.owner===CID&&!o.bot).length>1)mode='turns';beginRound({gid:rid(8),seed:Math.floor(Math.random()*1e6),holes:holesFor(cfg.len),fmt:cfg.fmt,mode,order});}
@@ -1174,7 +1200,7 @@ $('tabHere').onclick=()=>setTab('here');$('tabNet').onclick=()=>setTab('net');$(
 $('myCh').onchange=e=>{cfg.ch=+e.target.value;saveCfg();};$('myName').oninput=e=>{cfg.name=e.target.value||'Player';saveCfg();};
 $('hostBtn').onclick=async()=>{lob=true;const ok=await Net.open(rid(4),true);lob=ok;lobby();};
 $('joinBtn').onclick=async()=>{const c=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('netNote').textContent='Enter the 4-letter code from the host.';return;}const ok=await Net.open(c,false);lob=ok;lobby();};
-for(const[i,k]of[['oLen','len'],['oFmt','fmt'],['oMode','mode'],['oAssist','assist'],['pAssist','assist'],['pHand','hand'],['pSw','sw'],['pSnd','snd']])$(i).onchange=e=>{const v=e.target.value;cfg[k]=/^-?\d+$/.test(v)&&k!=='len'?+v:v;SND=+cfg.snd;if(AC)AC.m.gain.value=SND?.8:0;saveCfg();if(game&&cur&&mineH(cur)){prevDirty=.01;greenRead(+cfg.assist===1&&(ci===PUT||pinD(vball(cur))<30));}dirty=1;};
+for(const[i,k]of[['oCrs','course'],['oLen','len'],['oFmt','fmt'],['oMode','mode'],['oAssist','assist'],['pAssist','assist'],['pHand','hand'],['pSw','sw'],['pSnd','snd']])$(i).onchange=e=>{const v=e.target.value;cfg[k]=/^-?\d+$/.test(v)&&k!=='len'?+v:v;SND=+cfg.snd;if(AC)AC.m.gain.value=SND?.8:0;saveCfg();crsNote();if(game&&cur&&mineH(cur)){prevDirty=.01;greenRead(+cfg.assist===1&&(ci===PUT||pinD(vball(cur))<30));}dirty=1;};
 $('resumeBtn').onclick=()=>{audio();const r=store.get('round',null);if(!r)return;for(const o of r.game.order)o.owner=CID;beginRound(r.game,r);};
 $('cardB').onclick=showCard;$('cardX').onclick=()=>$('card').hidden=true;$('nextB').onclick=()=>phase==='final'?leaveRound():nextHole();
 $('pGfx').value=gfxPref;$('pGfx').onchange=e=>{store.set('gfx',e.target.value);saveRound();$('gfxN').hidden=false;};
@@ -1213,11 +1239,11 @@ const T_=(t,x,y,s,c='#10261d',f='700',al='left',mw)=>{px.font=f+' '+s+'px '+(f==
 function B_(t,x,y,w,h,fn,on,s=30){const hv=hov&&hov.x===x&&hov.y===y;px.fillStyle=hv?'#ffd34d':on?'#0c4a35':'#e9ecdf';px.beginPath();px.roundRect(x,y,w,h,12);px.fill();T_(t,x+w/2,y+h/2+s*.35,s,hv?'#10261d':on?'#fff':'#10261d','700','center',w-12);btns.push({x,y,w,h,fn});}
 function drawPanel(){btns=[];px.clearRect(0,0,PW,PH);px.fillStyle='#fffdf6';px.beginPath();px.roundRect(0,0,PW,PH,34);px.fill();
   if(!game){T_('Lambert Country Club',44,112,78,'#0c4a35','P');if(tab==='net'&&lob){T_('Game code '+Net.code,44,190,40);T_([cfg.name,...[...Net.cl.values()].map(c=>c.n)].join(', '),44,240,30,'#10261d','600','left',930);if(Net.host)B_('Tee off',44,300,400,110,startGame,1,44);else T_('Waiting for the host to tee off',44,340,34);}
-    else{T_('Pick a round',44,190,36);const go=(l,b)=>()=>{cfg.len=l;tab='here';seats=[{t:'p',c:seats[0].c},...[0,1,2].map(i=>({t:i<b?'2':'',c:seats[i+1]?.c}))];startGame();};[['Quick 3','3'],['6-hole tour','6'],['Front 9','f9'],['All 18','18']].forEach(([n,l],i)=>{T_(n,60,270+i*92,34);B_('Solo',330,222+i*92,200,74,go(l,0));B_('1 rival',545,222+i*92,200,74,go(l,1));B_('3 rivals',760,222+i*92,200,74,go(l,3));});}ptx.needsUpdate=true;return;}
-  px.fillStyle='#0c4a35';px.beginPath();px.roundRect(0,0,PW,104,[34,34,0,0]);px.fill();T_(''+(game.holes[hi]+1),36,82,84,'#ffd34d','P');T_(H.D.n,130,48,36,'#fff');T_('Par '+par()+', '+yd(H.len)+' yards',130,86,27,'#d7e6da','600');
+    else{T_('Pick a round',44,190,36);COURSES.forEach((n,i)=>B_(n,330+i*322,138,308,66,()=>{cfg.course=i;saveCfg();$('oCrs').value=i;crsNote();dirty=1;},(+cfg.course?1:0)===i,28));const go=(l,b)=>()=>{cfg.len=l;tab='here';seats=[{t:'p',c:seats[0].c},...[0,1,2].map(i=>({t:i<b?'2':'',c:seats[i+1]?.c}))];startGame();};[['Quick 3','3'],['6-hole tour','6'],['Front 9','f9'],['All 18','18']].forEach(([n,l],i)=>{T_(n,60,270+i*92,34);B_('Solo',330,222+i*92,200,74,go(l,0));B_('1 rival',545,222+i*92,200,74,go(l,1));B_('3 rivals',760,222+i*92,200,74,go(l,3));});}ptx.needsUpdate=true;return;}
+  px.fillStyle='#0c4a35';px.beginPath();px.roundRect(0,0,PW,104,[34,34,0,0]);px.fill();T_(''+NO(game.holes[hi]),36,82,84,'#ffd34d','P');T_(H.D.n,130,48,36,'#fff');T_('Par '+par()+', '+yd(H.len)+' yards',130,86,27,'#d7e6da','600');
   const w=U.wind.value,ws=Math.round(Math.hypot(w.x,w.y)*2.237);{const face=Math.atan2(panel.position.x-(rig.position.x),-(panel.position.z-rig.position.z)),a=Math.atan2(w.x,-w.y)-face;px.save();px.translate(800,52);px.rotate(a);px.fillStyle='#ffd34d';px.beginPath();px.moveTo(0,-34);px.lineTo(20,6);px.lineTo(7,6);px.lineTo(7,34);px.lineTo(-7,34);px.lineTo(-7,6);px.lineTo(-20,6);px.fill();px.restore();T_(ws+' mph',846,64,34,'#fff');}
   const nav=(a)=>{const n=a.length,W=(PW-60-(n-1)*12)/n;a.forEach(([t,f,o],i)=>B_(t,30+i*(W+12),PH-98,W,74,f,o));};
-  if(panelMode==='card'||phase==='board'||phase==='final'){const T=tally();T_(phase==='final'?'Final scores':'Scorecard',36,164,44,'#0c4a35','P');T_('Through '+(phase==='play'?hi:hi+1)+' of '+game.holes.length,PW-36,160,26,'#10261d','600','right');T.forEach((o,i)=>{const y=226+i*84;px.fillStyle=PCOL[o.p.col];px.beginPath();px.arc(56,y-12,15,0,7);px.fill();T_(o.p.name,88,y,38);T_(o.lab,390,y,38,'#e23c28','700','right');const n=Math.min(9,game.holes.length),s=Math.max(0,Math.min(hi-n+1+(n<9?0:0),game.holes.length-n));for(let k=0;k<n;k++){const v=o.p.sc[s+k];if(i===0)T_(''+(game.holes[s+k]+1),450+k*62,184,22,'#5a6b60','600','center');T_(v?''+v:'-',450+k*62,y,32,v&&v<HP(s+k)?'#e23c28':'#10261d','700','center');}});
+  if(panelMode==='card'||phase==='board'||phase==='final'){const T=tally();T_(phase==='final'?'Final scores':'Scorecard',36,164,44,'#0c4a35','P');T_('Through '+(phase==='play'?hi:hi+1)+' of '+game.holes.length,PW-36,160,26,'#10261d','600','right');T.forEach((o,i)=>{const y=226+i*84;px.fillStyle=PCOL[o.p.col];px.beginPath();px.arc(56,y-12,15,0,7);px.fill();T_(o.p.name,88,y,38);T_(o.lab,390,y,38,'#e23c28','700','right');const n=Math.min(9,game.holes.length),s=Math.max(0,Math.min(hi-n+1+(n<9?0:0),game.holes.length-n));for(let k=0;k<n;k++){const v=o.p.sc[s+k];if(i===0)T_(''+NO(game.holes[s+k]),450+k*62,184,22,'#5a6b60','600','center');T_(v?''+v:'-',450+k*62,y,32,v&&v<HP(s+k)?'#e23c28':'#10261d','700','center');}});
     T_(awards(),36,552,25,'#10261d','600','left',950);nav(phase==='final'?[['Back to the clubhouse',leaveRound,1]]:phase==='board'?[['Next hole',nextHole,1]]:[['Back',()=>{panelMode='play';dirty=1;},1]]);}
   else if(panelMode==='set'){const R=(y,l,k,o)=>{T_(l,40,y+48,32);const W=560/o.length;o.forEach(([t,v],i)=>B_(t,420+i*W,y,W-12,68,()=>{cfg[k]=v;saveCfg();dirty=1;if(k==='hand')vrStand();prevDirty=.01;},+cfg[k]===v,28));};R(124,'Aim help','assist',[['Casual',1],['Pro',0]]);R(206,'I swing','hand',[['Right',1],['Left',-1]]);R(288,'Swing effort','sw',[['Gentle',11],['Normal',16],['Full',23]]);R(370,'Club angle','tilt',[['Flat',-15],['Normal',0],['Steep',15],['Steeper',30]]);R(452,'Sound','snd',[['On',1],['Off',0]]);SND=+cfg.snd;if(AC)AC.m.gain.value=SND?.8:0;nav([['Back',()=>{panelMode='play';dirty=1;},1],['Leave round',leaveRound],['Exit VR',()=>renderer.xr.getSession()?.end()]]);}
   else{const m=mineH(cur);if(vrBan&&vrBan[2]>0){T_(vrBan[0],36,186,76,'#e23c28','P','left',950);T_(vrBan[1],36,232,30,'#10261d','600','left',950);}
